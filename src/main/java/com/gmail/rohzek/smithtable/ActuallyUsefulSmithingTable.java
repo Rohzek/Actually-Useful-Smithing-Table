@@ -13,6 +13,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 @Mod(Reference.MODID)
 public class ActuallyUsefulSmithingTable 
@@ -31,6 +33,19 @@ public class ActuallyUsefulSmithingTable
 
 		// Register configuration file
 		//final ModLoadingContext modLoadingContext = ModLoadingContext.get();
+		//? if >=26.3 {
+		/*modContainer.registerConfig(ModConfig.Type.LOCAL, ConfigurationManager.spec, Reference.MODID + "-common.toml");
+		*///?} else {
 		modContainer.registerConfig(ModConfig.Type.COMMON, ConfigurationManager.spec);
+		//?}
+		NeoForge.EVENT_BUS.addListener(ActuallyUsefulSmithingTable::logRecipeCount);
+	}
+
+	private static void logRecipeCount(ServerStartedEvent event)
+	{
+		long count = event.getServer().getRecipeManager().getRecipes().stream()
+				.filter(recipe -> recipe.id().toString().contains(Reference.MODID + ":"))
+				.count();
+		LOGGER.info("Loaded {} smithing table mod recipes for difficulty '{}'", count, ConfigurationManager.GENERAL.difficulty.get());
 	}
 }

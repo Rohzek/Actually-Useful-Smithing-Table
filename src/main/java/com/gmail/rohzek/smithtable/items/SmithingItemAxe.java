@@ -8,11 +8,17 @@ import net.minecraft.world.item.Tier;
 public class SmithingItemAxe extends AxeItem
 {
 
-	public SmithingItemAxe(Tier tier, float attackDamageIn, float attackSpeedIn) 
+	public SmithingItemAxe(Tier tier, float attackDamageIn, float attackSpeedIn, Item.Properties properties) 
 	{
-		super(tier, new Item.Properties().attributes(AxeItem.createAttributes(tier, attackDamageIn, attackSpeedIn)));
+		//? if >=1.21.2 {
+/*super(tier, attackDamageIn, attackSpeedIn, properties);
+		*///?} else {
+		super(tier, properties.attributes(AxeItem.createAttributes(tier, attackDamageIn, attackSpeedIn)));
+		//?}
 	}
 	
+	// Newer versions take enchantability from the tool material and item tags
+	//? if <1.21.2 {
 	@Override
 	public boolean isBookEnchantable(ItemStack stack, ItemStack book) 
 	{
@@ -24,4 +30,5 @@ public class SmithingItemAxe extends AxeItem
 	{
 		return true;
 	}
+	//?}
 }

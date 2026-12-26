@@ -5,19 +5,30 @@ on: [push, pull_request]
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.21.1', '1.21.3', '1.21.4', '1.21.5', '1.21.8', '1.21.10', '1.21.11', '26.1.2', '26.2', '26.3']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build
-        run: ./gradlew build
+      - name: Build ${{ matrix.mc }}
+        run: ./gradlew :${{ matrix.mc }}:build
       - name: Check generated files match the data generator
+        if: matrix.mc == '1.21.1'
         run: |
-          ./gradlew runData
-          git status --short src/generated/resources ':!src/generated/resources/.cache'
-          git diff --stat src/generated/resources ':!src/generated/resources/.cache'
-          git diff src/generated/resources ':!src/generated/resources/.cache' | head -80
+          ./gradlew :1.21.1:runData
+          git status --porcelain src/generated/resources ':!src/generated/resources/.cache' | tee /tmp/changed
+          test ! -s /tmp/changed
+      - name: Check recipes on a dedicated server
+        run: tools/smoke.sh ${{ matrix.mc }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: actuallyusefulsmithingtable-mc${{ matrix.mc }}
+          path: versions/${{ matrix.mc }}/build/libs/*.jar
+          if-no-files-found: error

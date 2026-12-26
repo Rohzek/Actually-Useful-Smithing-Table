@@ -12,9 +12,9 @@ public class CustomHorseArmor extends AnimalArmorItem
 {
 	private String texture; 
 	
-	public CustomHorseArmor(Holder<ArmorMaterial> material, String texture)
+	public CustomHorseArmor(Holder<ArmorMaterial> material, String texture, Item.Properties properties)
 	{
-		super(material, BodyType.EQUESTRIAN, false, new Item.Properties().stacksTo(1));
+		super(material, BodyType.EQUESTRIAN, false, properties.stacksTo(1));
 		this.texture = texture;
 	}
 	

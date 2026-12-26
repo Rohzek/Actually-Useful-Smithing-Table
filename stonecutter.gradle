@@ -1,0 +1,21 @@
+plugins {
+    id 'dev.kikugie.stonecutter'
+}
+
+stonecutter.active '1.21.1'
+
+stonecutter.parameters {
+    // Tier became ToolMaterial in 1.21.2
+    replacements.string {
+        direction = eval(current.version, '>=1.21.2')
+        replace 'Tiers.', 'ToolMaterial.'
+        replace 'Tier tier', 'ToolMaterial tier'
+        replace 'import net.minecraft.world.item.Tiers;', 'import net.minecraft.world.item.ToolMaterial;'
+        replace 'import net.minecraft.world.item.Tier;', 'import net.minecraft.world.item.ToolMaterial;'
+    }
+    // ResourceLocation was renamed to Identifier in 1.21.11
+    replacements.string {
+        direction = eval(current.version, '>=1.21.11')
+        replace 'ResourceLocation', 'Identifier'
+    }
+}

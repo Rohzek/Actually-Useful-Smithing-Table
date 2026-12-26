@@ -1,14 +1,15 @@
 package com.gmail.rohzek.smithtable.items;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Tier;
 
 public class SmithingItemObsidianShovel extends SmithingItemShovel
 {
-	public SmithingItemObsidianShovel(Tier tier, float attackDamageIn, float attackSpeedIn) 
+	public SmithingItemObsidianShovel(Tier tier, float attackDamageIn, float attackSpeedIn, Item.Properties properties) 
 	{
-		super(tier, attackDamageIn, attackSpeedIn);
+		super(tier, attackDamageIn, attackSpeedIn, properties);
 	}
 	
 	@Override

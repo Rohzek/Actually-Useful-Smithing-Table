@@ -1,0 +1,125 @@
+// Rewrites the 1.21.1 resources for the Minecraft version being built.
+def mc = minecraft_version
+def modId = mod_id
+def parts = mc.tokenize('.').collect { it as int }
+def atLeast = { String v ->
+    def other = v.tokenize('.').collect { it as int }
+    for (int i = 0; i < 3; i++) {
+        int a = i < parts.size() ? parts[i] : 0
+        int b = i < other.size() ? other[i] : 0
+        if (a != b) return a > b
+    }
+    return true
+}
+boolean newData = atLeast('1.21.2')        // string ingredients, equipment assets
+boolean itemDefinitions = atLeast('1.21.4')
+boolean vanillaCopper = atLeast('1.21.9')  // also renames chain to iron_chain
+boolean vanillaNetheriteHorse = atLeast('1.21.11')
+
+def replaced = [] as Set
+if (vanillaCopper) {
+    replaced += ['axe', 'pickaxe', 'hoe', 'shovel', 'sword', 'helmet', 'chestplate', 'leggings', 'boots', 'horse_armor'].collect { 'copper_' + it }
+}
+if (vanillaNetheriteHorse) replaced << 'netherite_horse_armor'
+
+tasks.named('processResources', ProcessResources) {
+    def out = destinationDir
+    inputs.property 'convertFor', mc
+    inputs.property 'convertRevision', 1
+    inputs.file(rootProject.file('gradle/convert-resources.gradle'))
+
+    doLast {
+        def read = { File f -> new groovy.json.JsonSlurper().parse(f, 'UTF-8') }
+        def write = { File f, Object json ->
+            f.parentFile.mkdirs()
+            f.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)), 'UTF-8')
+        }
+        def jsonFiles = { String path ->
+            def dir = new File(out, path)
+            def found = []
+            if (dir.exists()) dir.eachFileRecurse(groovy.io.FileType.FILES) { if (it.name.endsWith('.json')) found << it }
+            return found
+        }
+        // Swaps ids that changed or that vanilla now provides, anywhere in a JSON tree
+        def rename
+        rename = { Object node ->
+            if (node instanceof Map) return node.collectEntries { k, v -> [(k): rename(v)] }
+            if (node instanceof List) return node.collect { rename(it) }
+            if (node instanceof String) {
+                if (vanillaCopper && node == 'minecraft:chain') return 'minecraft:iron_chain'
+                if (node.startsWith(modId + ':') && replaced.contains(node.substring(modId.length() + 1))) {
+                    return 'minecraft:' + node.substring(modId.length() + 1)
+                }
+            }
+            return node
+        }
+        def compact
+        compact = { Object ingredient ->
+            if (ingredient instanceof List) return ingredient.collect { compact(it) }
+            return ingredient.tag ? '#' + ingredient.tag : ingredient.item
+        }
+
+        def removedRecipes = [] as Set
+        def recipeRoot = new File(out, "data/${modId}/recipe")
+        jsonFiles("data/${modId}/recipe").each { file ->
+            def recipe = read(file)
+            def result = recipe.result.id.substring(recipe.result.id.indexOf(':') + 1)
+            boolean ours = recipe.result.id.startsWith(modId + ':')
+            // Vanilla already has these recipes
+            if (ours && replaced.contains(result) && (recipe.type == 'minecraft:crafting_shaped' || result == 'netherite_horse_armor')) {
+                def path = recipeRoot.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+                removedRecipes << "${modId}:${path - '.json'}".toString()
+                file.delete()
+                return
+            }
+            recipe = rename(recipe)
+            if (newData) {
+                ['template', 'base', 'addition'].each { if (recipe.containsKey(it)) recipe[it] = compact(recipe[it]) }
+                if (recipe.containsKey('key')) recipe.key = recipe.key.collectEntries { k, v -> [(k): compact(v)] }
+            }
+            write(file, recipe)
+        }
+
+        jsonFiles("data/${modId}/advancement").each { file ->
+            def advancement = read(file)
+            if (advancement.rewards?.recipes?.any { removedRecipes.contains(it) }) file.delete()
+            else write(file, rename(advancement))
+        }
+
+        // A tag naming an item that is not registered fails to load as a whole
+        jsonFiles('data/minecraft/tags').each { file ->
+            def tag = read(file)
+            tag.values = tag.values.findAll { !(it instanceof String && it.startsWith(modId + ':') && replaced.contains(it.substring(modId.length() + 1))) }
+            write(file, tag)
+        }
+
+        def assets = new File(out, "assets/${modId}")
+        jsonFiles("assets/${modId}/models/item").each { file ->
+            def name = file.name - '.json'
+            if (replaced.contains(name)) file.delete()
+            else if (itemDefinitions) write(new File(assets, "items/${file.name}"), [model: [type: 'minecraft:model', model: "${modId}:item/${name}".toString()]])
+        }
+
+        // 1.21.2 moved armor textures and added equipment asset files
+        if (newData) {
+            def copy = { String from, String to ->
+                def source = new File(assets, "textures/${from}")
+                def target = new File(assets, "textures/entity/equipment/${to}")
+                target.parentFile.mkdirs()
+                target.bytes = source.bytes
+            }
+            def equipment = itemDefinitions ? 'equipment' : 'models/equipment'
+            def layer = { String name -> [[texture: "${modId}:${name}".toString()]] }
+            if (!vanillaCopper) {
+                copy('models/armor/copper_layer_1.png', 'humanoid/copper.png')
+                copy('models/armor/copper_layer_2.png', 'humanoid_leggings/copper.png')
+                copy('entity/horse/armor/horse_armor_copper.png', 'horse_body/copper.png')
+                write(new File(assets, "${equipment}/copper.json"), [layers: [humanoid: layer('copper'), humanoid_leggings: layer('copper'), horse_body: layer('copper')]])
+            }
+            if (!vanillaNetheriteHorse) {
+                copy('entity/horse/armor/horse_armor_netherite.png', 'horse_body/netherite.png')
+                write(new File(assets, "${equipment}/netherite.json"), [layers: [horse_body: layer('netherite')]])
+            }
+        }
+    }
+}
