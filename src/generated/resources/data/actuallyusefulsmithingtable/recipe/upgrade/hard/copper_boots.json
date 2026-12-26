@@ -16,6 +16,6 @@
     "id": "actuallyusefulsmithingtable:copper_boots"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "item": "minecraft:chain"
   }
 }

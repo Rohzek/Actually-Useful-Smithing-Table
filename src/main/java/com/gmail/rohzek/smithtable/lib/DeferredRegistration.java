@@ -36,7 +36,7 @@ public class DeferredRegistration
 
 	public static final Supplier<CreativeModeTab> ITEM_GROUP = TABS.register(Reference.MODID, () -> CreativeModeTab.builder()
 			.title(Component.translatable("itemGroup." + Reference.MODID))
-			.icon(() -> new ItemStack(AUSItems.SMITHING_TEMPLATE.get()))
+			.icon(() -> new ItemStack(AUSItems.QUARTZIFIED_SWORD_DIAMOND.get()))
 			.displayItems((params, output) -> {
 				ITEMS.getEntries().forEach(entry -> {
 					output.accept(entry.get());

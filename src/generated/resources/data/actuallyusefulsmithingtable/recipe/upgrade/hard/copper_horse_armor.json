@@ -16,6 +16,6 @@
     "id": "actuallyusefulsmithingtable:copper_horse_armor"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "item": "minecraft:leather"
   }
 }

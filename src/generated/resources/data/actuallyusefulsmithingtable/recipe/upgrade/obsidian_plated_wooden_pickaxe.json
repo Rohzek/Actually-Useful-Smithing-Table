@@ -11,6 +11,6 @@
     "id": "actuallyusefulsmithingtable:obsidian_plated_wooden_pickaxe"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "tag": "minecraft:planks"
   }
 }

@@ -19,6 +19,6 @@
     "id": "actuallyusefulsmithingtable:copper_leggings"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "item": "minecraft:chain"
   }
 }

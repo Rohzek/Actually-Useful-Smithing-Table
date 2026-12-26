@@ -16,6 +16,6 @@
     "id": "minecraft:golden_chestplate"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "item": "minecraft:iron_ingot"
   }
 }

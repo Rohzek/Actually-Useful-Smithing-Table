@@ -19,6 +19,6 @@
     "id": "actuallyusefulsmithingtable:obsidian_plated_iron_shovel"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "item": "minecraft:copper_ingot"
   }
 }

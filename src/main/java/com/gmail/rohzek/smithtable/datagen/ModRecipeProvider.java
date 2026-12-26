@@ -5,9 +5,11 @@ import com.gmail.rohzek.smithtable.items.AUSItems;
 import com.gmail.rohzek.smithtable.lib.ConfigCondition;
 import com.gmail.rohzek.smithtable.lib.Reference;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -39,14 +41,6 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
 		helmetUpgrades(recipeOutput);
 		leggingsUpgrades(recipeOutput);
 		horseArmors(recipeOutput);
-		ShapedRecipeBuilder.shaped(RecipeCategory.MISC, AUSItems.SMITHING_TEMPLATE)
-				.define('s', Tags.Items.STONES)
-				.define('r', Items.REDSTONE)
-				.pattern("sss")
-				.pattern("srs")
-				.pattern("sss")
-				.unlockedBy("has_redstone", has(Items.REDSTONE))
-				.save(recipeOutput);
 	}
 
 	private static void axes(RecipeOutput recipeOutput) 
@@ -410,7 +404,7 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
 	protected static void materialUpgrade(RecipeOutput recipeOutput, Item baseItem, Ingredient upgradeItem, RecipeCategory category, Item resultItem, Boolean isHard, String suffix)
 	{
 		AUSUpgradeRecipeBuilder builder = AUSUpgradeRecipeBuilder.smithing(
-						Ingredient.of(AUSItems.SMITHING_TEMPLATE), Ingredient.of(baseItem), upgradeItem, category, resultItem
+						templateFor(baseItem), Ingredient.of(baseItem), upgradeItem, category, resultItem
 				)
 				.unlocks("has_upgrade_item", has(upgradeItem.getItems()[0].getItem()));
 				if (isHard != null) builder.addCondition(isHard ? new ConfigCondition() : new NotCondition(new ConfigCondition()));
@@ -430,5 +424,24 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
 				.unlocks("has_upgrade_item", has(upgradeItem.getItems()[0].getItem()));
 				if (isHard != null) builder.addCondition(isHard ? new ConfigCondition() : new NotCondition(new ConfigCondition()));
 				builder.save(recipeOutput, ResourceLocation.fromNamespaceAndPath(Reference.MODID, "upgrade/" + (isHard == null ? "" : (isHard ? "hard/" : "easy/")) + getItemName(resultItem) + (suffix != null ? suffix : "")));
+	}
+
+	/** The template slot takes the material of the item being upgraded from. */
+	private static Ingredient templateFor(Item baseItem)
+	{
+		String name = BuiltInRegistries.ITEM.getKey(baseItem).getPath().replaceFirst("^(obsidian_plated_|quartz_sharpened_)", "");
+		return switch (name.substring(0, name.indexOf('_')))
+		{
+			case "leather" -> Ingredient.of(Items.LEATHER);
+			case "chainmail" -> Ingredient.of(Items.CHAIN);
+			case "wooden" -> Ingredient.of(ItemTags.PLANKS);
+			case "stone" -> Ingredient.of(ItemTags.STONE_TOOL_MATERIALS);
+			case "copper" -> Ingredient.of(Items.COPPER_INGOT);
+			case "iron" -> Ingredient.of(Items.IRON_INGOT);
+			case "golden" -> Ingredient.of(Items.GOLD_INGOT);
+			case "diamond" -> Ingredient.of(Items.DIAMOND);
+			case "netherite" -> Ingredient.of(Items.NETHERITE_INGOT);
+			default -> throw new IllegalStateException("No template material for " + name);
+		};
 	}
 }

@@ -19,6 +19,6 @@
     "id": "minecraft:stone_pickaxe"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "tag": "minecraft:planks"
   }
 }

@@ -19,6 +19,6 @@
     "id": "actuallyusefulsmithingtable:copper_pickaxe"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "tag": "minecraft:stone_tool_materials"
   }
 }

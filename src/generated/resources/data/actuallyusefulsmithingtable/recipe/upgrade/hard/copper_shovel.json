@@ -16,6 +16,6 @@
     "id": "actuallyusefulsmithingtable:copper_shovel"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "tag": "minecraft:stone_tool_materials"
   }
 }

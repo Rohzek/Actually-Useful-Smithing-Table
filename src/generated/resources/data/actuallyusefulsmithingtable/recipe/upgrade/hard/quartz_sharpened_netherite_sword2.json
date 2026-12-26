@@ -16,6 +16,6 @@
     "id": "actuallyusefulsmithingtable:quartz_sharpened_netherite_sword"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "item": "minecraft:diamond"
   }
 }

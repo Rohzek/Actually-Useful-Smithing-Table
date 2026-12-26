@@ -19,6 +19,6 @@
     "id": "actuallyusefulsmithingtable:quartz_sharpened_copper_sword"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "tag": "minecraft:stone_tool_materials"
   }
 }

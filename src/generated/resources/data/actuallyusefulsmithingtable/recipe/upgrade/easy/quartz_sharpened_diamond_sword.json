@@ -19,6 +19,6 @@
     "id": "actuallyusefulsmithingtable:quartz_sharpened_diamond_sword"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "item": "minecraft:diamond"
   }
 }

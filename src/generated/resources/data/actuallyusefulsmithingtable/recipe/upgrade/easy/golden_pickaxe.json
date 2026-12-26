@@ -19,6 +19,6 @@
     "id": "minecraft:golden_pickaxe"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "item": "minecraft:iron_ingot"
   }
 }

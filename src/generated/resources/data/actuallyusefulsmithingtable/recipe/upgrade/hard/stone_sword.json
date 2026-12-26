@@ -16,6 +16,6 @@
     "id": "minecraft:stone_sword"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "tag": "minecraft:planks"
   }
 }

@@ -19,6 +19,6 @@
     "id": "minecraft:diamond_boots"
   },
   "template": {
-    "item": "actuallyusefulsmithingtable:smithing_template"
+    "item": "minecraft:gold_ingot"
   }
 }
