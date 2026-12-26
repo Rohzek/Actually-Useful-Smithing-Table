@@ -12,8 +12,10 @@ import java.util.EnumMap;
 //?} else if <1.21.11 {
 /*import net.minecraft.world.item.Item;
 *///?}
-//? if <1.21.2 {
+//? if <1.21.9 {
 import net.minecraft.Util;
+//?}
+//? if <1.21.2 {
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.AnimalArmorItem;
