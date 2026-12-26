@@ -25,7 +25,7 @@ if (vanillaNetheriteHorse) replaced << 'netherite_horse_armor'
 tasks.named('processResources', ProcessResources) {
     def out = destinationDir
     inputs.property 'convertFor', mc
-    inputs.property 'convertRevision', 1
+    inputs.property 'convertRevision', 2
     inputs.file(rootProject.file('gradle/convert-resources.gradle'))
 
     doLast {
@@ -83,7 +83,17 @@ tasks.named('processResources', ProcessResources) {
         jsonFiles("data/${modId}/advancement").each { file ->
             def advancement = read(file)
             if (advancement.rewards?.recipes?.any { removedRecipes.contains(it) }) file.delete()
-            else write(file, rename(advancement))
+            else {
+                // 26.3 renamed the recipe_unlocked condition from "recipe" to "recipes"
+                if (atLeast('26.3')) {
+                    advancement.criteria.values().each { criterion ->
+                        if (criterion.trigger == 'minecraft:recipe_unlocked') {
+                            criterion.conditions.recipes = criterion.conditions.remove('recipe')
+                        }
+                    }
+                }
+                write(file, rename(advancement))
+            }
         }
 
         // A tag naming an item that is not registered fails to load as a whole
